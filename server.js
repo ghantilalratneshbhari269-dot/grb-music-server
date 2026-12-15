@@ -1,12 +1,12 @@
 const express = require('express');
 const cors = require('cors');
-const { execFile } = require('child_process');
+const { execFile, spawn } = require('child_process');
 
 const app = express();
 app.use(cors());
 
 app.get('/', (_req, res) => {
-  res.json({ status: 'GRB Music Server Live' });
+  res.json({ status: 'GRB Music Server Live!' });
 });
 
 app.get('/search', (req, res) => {
@@ -50,8 +50,8 @@ app.get('/stream/:id', (req, res) => {
   const ytUrl = `https://www.youtube.com/watch?v=${id}`;
   execFile(
     'yt-dlp',
-    ['-j', '--no-playlist', '--no-warnings', ytUrl],
-    { timeout: 20000, maxBuffer: 10 * 1024 * 1024 },
+    ['-J', '--no-playlist', '--no-warnings', ytUrl],
+    { timeout: 25000, maxBuffer: 10 * 1024 * 1024 },
     (err, stdout) => {
       if (err || !stdout) {
         return res.status(500).json({ error: 'Failed to extract' });
@@ -72,13 +72,45 @@ app.get('/stream/:id', (req, res) => {
           channel: info.uploader || info.channel || '',
           duration: info.duration || 0,
           audioUrl: audioOnly[0]?.url || videoWithAudio[0]?.url || null,
-          videoUrl: videoWithAudio[0]?.url || null,
+          videoUrl: `https://grb-music-server.onrender.com/video/${id}`,
         });
       } catch {
         res.status(500).json({ error: 'Parse error' });
       }
     }
   );
+});
+
+// Direct MP4 Video Stream Proxy through GRB Server (bypasses all YouTube embed/IP blocks)
+app.get('/video/:id', (req, res) => {
+  const id = String(req.params.id || '').replace(/[^A-Za-z0-9_-]/g, '');
+  if (!id) return res.status(400).end();
+
+  const ytUrl = `https://www.youtube.com/watch?v=${id}`;
+  res.setHeader('Content-Type', 'video/mp4');
+  res.setHeader('Cache-Control', 'no-cache');
+
+  const ytdlp = spawn('yt-dlp', [
+    '-f',
+    'best[ext=mp4][height<=480]/best[ext=mp4]/best',
+    '--no-playlist',
+    '--no-warnings',
+    '-o',
+    '-',
+    ytUrl,
+  ]);
+
+  ytdlp.stdout.pipe(res);
+
+  req.on('close', () => {
+    try {
+      ytdlp.kill('SIGKILL');
+    } catch {}
+  });
+
+  ytdlp.on('error', () => {
+    if (!res.headersSent) res.status(500).end();
+  });
 });
 
 const PORT = process.env.PORT || 10000;
