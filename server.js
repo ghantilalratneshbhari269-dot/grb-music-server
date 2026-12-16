@@ -276,7 +276,7 @@ app.get('/video/:id', (req, res) => {
 });
 
 // =========================================================
-// 4. GRV AI "CHHOTA BHAI" ENDPOINT (VOICE, LYRICS & COMMANDS)
+// 4. GRB AI "CHHOTA BHAI" ENDPOINT (VOICE, LYRICS & COMMANDS)
 // =========================================================
 app.post('/ai-chat', async (req, res) => {
   const message = String(req.body?.message || '').trim();
@@ -297,14 +297,14 @@ app.post('/ai-chat', async (req, res) => {
       });
     }
     return res.json({
-      reply: 'नमस्ते भाई! मैं GRV AI हूँ। Render पर GEMINI_API_KEY जोड़ते ही मैं तुम्हारे लिए गाने लिखने, हर सवाल का जवाब देने और बोलकर गाने चलाने के लिए पूरी तरह तैयार हो जाऊँगा।',
+      reply: 'नमस्ते भाई! मैं GRB AI हूँ। Render पर GEMINI_API_KEY जोड़ते ही मैं तुम्हारे लिए गाने लिखने, हर सवाल का जवाब देने और बोलकर गाने चलाने के लिए पूरी तरह तैयार हो जाऊँगा।',
       action: null,
     });
   }
 
   try {
     const systemPrompt =
-      'You are GRV AI (जीआरबी एआई), the smart, loyal younger-brother AI assistant inside the GRB Tube & GRB Music app created by Ghanti Lal Ratnesh Bihari (घंटी लाल रत्नेश बिहारी). ' +
+      'You are GRB AI (जीआरबी एआई), the smart, loyal younger-brother AI assistant inside the GRB Tube & GRB Music app created by Ghanti Lal Ratnesh Bihari (घंटी लाल रत्नेश बिहारी). ' +
       'Reply naturally in the user language (Hindi, Bhojpuri, or Hinglish) in a helpful, concise, friendly tone. ' +
       'If the user asks to play or search a song/video, include at the very end of your response a single line: [PLAY: <song search query>]. ' +
       'If the user asks for Bhojpuri/Hindi song lyrics, write original, catchy mukhda and antara without altering any lines the user gave.';
